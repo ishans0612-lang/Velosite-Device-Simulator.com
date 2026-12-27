@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velosite Device Simulator</title><meta name="theme-color" content="#ffffff">
+<style>
+:root{color-scheme:light;--bg:#fff;--soft:#f4f6fb;--ink:#141b2d;--mute:#6b748b;--line:#e4e8f1;--accent:#6246ea}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111522;--soft:#1a2031;--ink:#eef0f8;--mute:#98a1ba;--line:#2a3247;--accent:#8f7aff}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100dvh;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+header{display:flex;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+header h1{font-size:20px;margin-right:auto}
+#wrap{flex:1;display:flex;min-height:0}
+aside{width:320px;padding:16px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row input{width:0;flex:1}
+#tabs button{flex:1;padding:8px 4px;font-size:13px}
+#list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:140px}
+#list button{flex:none;justify-content:space-between;text-align:left}
+small{color:var(--mute)}
+main{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;padding:16px}
+#url{flex:1;min-width:120px;padding:14px 18px}
+#go{background:var(--accent);color:#fff;border:0;padding-inline:28px}
+#stage{flex:1;min-height:0;overflow:auto;display:flex;padding:24px;border-radius:22px;background:var(--soft)}
+#devices{margin:auto;display:flex;gap:30px;align-items:flex-end}
+figure{text-align:center}.box{position:relative;margin:auto}
+.dev{position:absolute;top:0;left:0;transform-origin:0 0;width:max-content}
+.screen{position:relative;background:#0d0f15;border:2px solid #5a6072;padding:12px;border-radius:56px}
+iframe{display:block;border:0;background:#fff;border-radius:42px}
+.Tablet .screen{padding:22px;border-radius:40px}.Tablet iframe{border-radius:18px}
+.Laptop .screen,.Desktop .screen{padding:18px;border-radius:24px}.Laptop iframe,.Desktop iframe{border-radius:6px}
+.Laptop .screen{margin:0 70px}
+.Laptop .dev:after{content:"";display:block;height:34px;background:#a9afbd;border-radius:4px 4px 30px 30px}
+.Desktop .dev:after{content:"";display:block;width:320px;height:110px;margin:auto;background:#a9afbd;clip-path:polygon(30% 0,70% 0,72% 85%,100% 100%,0 100%,28% 85%)}
+.bare .screen{padding:0;margin:0;border-width:1px;border-radius:0}.bare iframe{border-radius:0}.bare .dev:after{display:none}
+.grid .screen:after{content:"";position:absolute;inset:12px;pointer-events:none;background-image:linear-gradient(#f0367855 1px,transparent 1px),linear-gradient(90deg,#f0367855 1px,transparent 1px);background-size:40px 40px}
+@media(max-width:800px){body{height:auto}#wrap{flex-direction:column}aside{width:auto;border:0;max-height:55dvh}main{height:85dvh;padding:10px}header h1{font-size:16px}}
+</style></head><body>
+<header><button id="menu" title="Show or hide devices" aria-label="Show or hide devices" ><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h1>Velosite Device Simulator</h1><button id="theme" title="Light or dark theme" aria-label="Light or dark theme" ><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/></svg></button><button id="install" title="Install app" aria-label="Install app" hidden><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button></header>
+<div id="wrap"><aside>
+<input id="q" placeholder="Search devices" aria-label="Search devices">
+<div class="row" id="tabs"></div>
+<div id="list"></div>
+<div class="row"><input id="cw" type="number" placeholder="Width" min="200"><input id="ch" type="number" placeholder="Height" min="200"><button id="custom">Apply</button></div>
+<select id="zoom" aria-label="Zoom"><option value="0">Fit to screen</option><option value=".25">25%</option><option value=".5">50%</option><option value=".75">75%</option><option value="1">100%</option></select>
+</aside>
+<main>
+<div class="row"><input id="url" list="recent" placeholder="Enter a website URL" aria-label="Website URL"><datalist id="recent"></datalist><button id="go" title="Preview" aria-label="Preview" ><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+<div class="row"><button id="rot" title="Rotate" aria-label="Rotate" ><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 0 1 14-5l2 2M20 4v4h-4M20 13a8 8 0 0 1-14 5l-2-2M4 20v-4h4"/></svg></button><button id="frame" title="Device frame" aria-label="Device frame" ><svg viewBox="0 0 24 24"><path d="M7 3h10v18H7zM11 18h2"/></svg></button><button id="cmp" title="Compare devices" aria-label="Compare devices" ><svg viewBox="0 0 24 24"><path d="M3 4h7v16H3zM14 4h7v16h-7z"/></svg></button><button id="grid" title="Grid overlay" aria-label="Grid overlay" ><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button><button id="star" title="Favorite device" aria-label="Favorite device" ><svg viewBox="0 0 24 24"><path d="M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z"/></svg></button><button id="reload" title="Reload" aria-label="Reload" ><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6M18 2v5h-5"/></svg></button><button id="open" title="Open website" aria-label="Open website" ><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></button><button id="share" title="Copy share link" aria-label="Copy share link" ><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v8h14v-8"/></svg></button><button id="full" title="Fullscreen" aria-label="Fullscreen" ><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></div>
+<div id="stage"><div id="devices"></div></div>
+<small id="msg">Blank preview? Some websites do not allow embedding.</small>
+</main></div>
+<script>
+const data=`Phone|Apple|375x667|iPhone 6,iPhone 6s,iPhone 7,iPhone 8,iPhone SE 2020,iPhone SE 2022
+Phone|Apple|414x736|iPhone 6 Plus,iPhone 7 Plus,iPhone 8 Plus
+Phone|Apple|375x812|iPhone X,iPhone XS,iPhone 11 Pro,iPhone 12 mini,iPhone 13 mini
+Phone|Apple|414x896|iPhone XR,iPhone XS Max,iPhone 11,iPhone 11 Pro Max
+Phone|Apple|390x844|iPhone 12,iPhone 12 Pro,iPhone 13,iPhone 13 Pro,iPhone 14,iPhone 16e
+Phone|Apple|428x926|iPhone 12 Pro Max,iPhone 13 Pro Max,iPhone 14 Plus
+Phone|Apple|393x852|iPhone 14 Pro,iPhone 15,iPhone 15 Pro,iPhone 16
+Phone|Apple|430x932|iPhone 14 Pro Max,iPhone 15 Plus,iPhone 15 Pro Max,iPhone 16 Plus
+Phone|Apple|402x874|iPhone 16 Pro,iPhone 17,iPhone 17 Pro
+Phone|Apple|440x956|iPhone 16 Pro Max,iPhone 17 Pro Max
+Phone|Apple|420x912|iPhone Air
+Phone|Samsung|360x780|Galaxy S21,Galaxy S22,Galaxy S23,Galaxy S24,Galaxy S25
+Phone|Samsung|384x854|Galaxy S21+,Galaxy S22+
+Phone|Samsung|360x800|Galaxy S20,Galaxy A12,Galaxy A13,Galaxy M12,Galaxy S21 Ultra
+Phone|Samsung|412x915|Galaxy S20+,Galaxy S20 Ultra,Galaxy A51,Galaxy A71,Galaxy Note 20 Ultra
+Phone|Samsung|412x892|Galaxy A17
+Phone|Samsung|412x891|Galaxy S26 Ultra
+Phone|Google|393x851|Pixel 4a 5G,Pixel 5
+Phone|Google|412x915|Pixel 6,Pixel 6a,Pixel 7,Pixel 7a,Pixel 8,Pixel 8a
+Phone|Google|412x892|Pixel 6 Pro,Pixel 7 Pro
+Phone|Google|412x924|Pixel 9,Pixel 10
+Phone|Xiaomi|393x851|Redmi Note 10,Redmi Note 10 Pro,Redmi Note 11,Redmi Note 12,Poco X3,Poco X5
+Phone|Xiaomi|393x873|Redmi Note 8 Pro,Redmi Note 9,Mi 11,Poco F3,Poco F5
+Phone|OnePlus|412x915|OnePlus 7,OnePlus 8,OnePlus 8T,OnePlus 9,OnePlus Nord,OnePlus Nord 2
+Phone|Vivo|393x873|Vivo V21,Vivo V23,Vivo V25,Vivo Y33s
+Phone|Oppo|360x800|Oppo A15,Oppo A54,Oppo F19,Oppo Reno 6
+Phone|Realme|360x800|Realme C11,Realme C25,Realme 8,Realme Narzo 50
+Phone|Motorola|412x915|Moto G30,Moto G60,Moto G82,Edge 30
+Tablet|iPad|744x1133|iPad mini 8.3
+Tablet|iPad|820x1180|iPad Air 11
+Tablet|iPad|834x1210|iPad Pro 11
+Tablet|iPad|1024x1366|iPad Pro 12.9
+Tablet|Samsung|800x1280|Galaxy Tab S7
+Tablet|Samsung|800x1280|Galaxy Tab S8,Galaxy Tab A8
+Tablet|Microsoft|912x1368|Surface Pro 9
+Laptop|Generic|1280x800|Laptop 13
+Laptop|Generic|1366x768|Laptop HD
+Laptop|Windows|1536x864|Laptop FHD at 125%
+Laptop|Apple|1470x956|MacBook Air 13
+Laptop|Apple|1710x1112|MacBook Air 15
+Laptop|Apple|1512x982|MacBook Pro 14
+Laptop|Apple|1728x1117|MacBook Pro 16
+Desktop|Generic|1440x900|Desktop WXGA+
+Desktop|Generic|1920x1080|Desktop Full HD
+Desktop|Generic|2560x1440|Desktop QHD
+Desktop|Apple|2240x1260|iMac 24
+Desktop|Generic|3440x1440|Ultrawide`;
+const all=data.split('\n').flatMap(l=>{const[t,b,s,m]=l.split('|'),[w,h]=s.split('x').map(Number);return m.split(',').map(n=>({t,b,n,w,h}))});
+const $=id=>document.getElementById(id),find=n=>all.find(d=>d.n===n),on=(id,v)=>$(id).classList.toggle('on',v);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let favs=get('favs',[]),recent=get('recent',[]),cat='Phone',land=false,bare=false,url='',active=0,slots=[];
+function add(d){
+ const el=document.createElement('figure');
+ el.innerHTML='<div class="box"><div class="dev"><div class="screen"><iframe title="Preview"></iframe></div></div></div><figcaption></figcaption>';
+ const s={d,el,f:el.querySelector('iframe')};
+ url?s.f.src=url:s.f.srcdoc='<body style="font-family:system-ui;text-align:center;padding:80px 20px"><h1>Velosite</h1><p>Enter a URL to preview it here.</p>';
+ el.onclick=()=>{active=slots.indexOf(s);list()};
+ slots.push(s);$('devices').append(el);
+}
+function fit(){
+ const m=slots.map(s=>{
+  const turn=land&&(s.d.t==='Phone'||s.d.t==='Tablet'),w=turn?s.d.h:s.d.w,h=turn?s.d.w:s.d.h,dev=s.el.querySelector('.dev');
+  s.f.style.width=w+'px';s.f.style.height=h+'px';s.el.className=s.d.t+(bare?' bare':'');
+  return{w,h,dev,W:dev.offsetWidth,H:dev.offsetHeight}});
+ const st=$('stage'),k=+$('zoom').value||Math.max(.05,Math.min((st.clientWidth-48-30*(m.length-1))/m.reduce((a,x)=>a+x.W,0),(st.clientHeight-72)/Math.max(...m.map(x=>x.H)),1));
+ slots.forEach((s,i)=>{const x=m[i],box=s.el.querySelector('.box');x.dev.style.transform=`scale(${k})`;box.style.width=x.W*k+'px';box.style.height=x.H*k+'px';
+  s.el.querySelector('figcaption').textContent=`${s.d.n}, ${x.w} × ${x.h}, ${Math.round(k*100)}%`});
+}
+function list(){
+ const q=$('q').value.toLowerCase(),cur=slots[active].d;
+ const found=all.filter(d=>q?(d.n+d.b).toLowerCase().includes(q):cat==='Saved'?favs.includes(d.n):d.t===cat);
+ $('list').replaceChildren(...found.map(d=>{const e=document.createElement('button');
+  e.innerHTML=`<span>${d.n}</span><small>${d.w} × ${d.h}</small>`;if(d===cur)e.className='on';
+  e.onclick=()=>{slots[active].d=d;list();fit()};return e}));
+ if(!found.length)$('list').textContent=cat==='Saved'&&!q?'No saved devices yet. Tap the star to save one.':'No devices found.';
+ on('star',favs.includes(cur.n));
+}
+function load(){
+ let u=$('url').value.trim();if(!u)return;
+ if(!/^https?:\/\//i.test(u))u='https://'+u;
+ url=$('url').value=u;slots.forEach(s=>{s.f.removeAttribute('srcdoc');s.f.src=u});
+ recent=[u,...recent.filter(x=>x!==u)].slice(0,8);put('recent',recent);showRecent();
+}
+function showRecent(){$('recent').replaceChildren(...recent.map(u=>new Option(u)))}
+['Phone','Tablet','Laptop','Desktop','Saved'].forEach(c=>{const e=document.createElement('button');e.textContent=c;if(c===cat)e.className='on';e.onclick=()=>{cat=c;$('q').value='';[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===e));list()};$('tabs').append(e)});
+$('q').oninput=list;$('go').onclick=$('reload').onclick=load;$('url').onkeydown=e=>{if(e.key==='Enter')load()};
+$('rot').onclick=()=>{land=!land;on('rot',land);fit()};
+$('frame').onclick=()=>{bare=!bare;on('frame',!bare);fit()};
+$('grid').onclick=()=>on('grid',$('devices').classList.toggle('grid'));
+$('cmp').onclick=()=>{if(slots.length>1){slots.pop().el.remove();active=0}else{add(find('MacBook Air 13'));active=1}on('cmp',slots.length>1);list();fit()};
+$('star').onclick=()=>{const n=slots[active].d.n;if(n==='Custom')return;favs=favs.includes(n)?favs.filter(x=>x!==n):[...favs,n];put('favs',favs);list()};
+$('custom').onclick=()=>{const w=+$('cw').value,h=+$('ch').value;if(w<200||h<200){$('msg').textContent='Width and height must be at least 200.';return}slots[active].d={t:w<600?'Phone':w<1100?'Tablet':'Desktop',n:'Custom',w,h};list();fit()};
+$('open').onclick=()=>url&&window.open(url,'_blank','noopener');
+$('share').onclick=async()=>{const link=location.href.split('#')[0]+'#'+new URLSearchParams({url,d:slots[0].d.n});try{await navigator.clipboard.writeText(link);$('msg').textContent='Link copied.'}catch{prompt('Copy this link',link)}};
+$('full').onclick=()=>$('stage').requestFullscreen?.();
+$('menu').onclick=()=>{document.querySelector('aside').hidden^=1};
+$('zoom').onchange=fit;
+const theme=t=>{document.documentElement.dataset.theme=t;document.querySelector('[name=theme-color]').content=t==='dark'?'#111522':'#ffffff';put('theme',t)};
+$('theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');theme(get('theme','light'));
+let prompter;addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompter=e;$('install').hidden=false});
+$('install').onclick=async()=>{await prompter.prompt();$('install').hidden=true};
+// App icon and manifest, built here so no extra files are needed
+const icon=size=>{const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.scale(size/512,size/512);
+x.fillStyle='#6246ea';x.fillRect(0,0,512,512);x.strokeStyle='#fff';x.lineWidth=22;x.lineJoin='round';
+x.strokeRect(90,140,270,190);x.fillRect(290,210,130,190);x.strokeRect(290,210,130,190);return c.toDataURL('image/png')};
+const link=(rel,href)=>{const l=document.createElement('link');l.rel=rel;l.href=href;document.head.append(l)};
+const base=new URL('./',location.href).href;
+link('icon',icon(192));link('apple-touch-icon',icon(192));
+link('manifest','data:application/manifest+json,'+encodeURIComponent(JSON.stringify({name:'Velosite Device Simulator',short_name:'Velosite',id:base,start_url:base,scope:base,display:'standalone',background_color:'#ffffff',theme_color:'#ffffff',icons:[192,512].map(s=>({src:icon(s),sizes:s+'x'+s,type:'image/png'}))})));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const hash=new URLSearchParams(location.hash.slice(1));
+add(find(hash.get('d'))||find('iPhone 17'));on('frame',true);showRecent();
+if(hash.get('url')){$('url').value=hash.get('url');load()}
+new ResizeObserver(fit).observe($('stage'));list();fit();
+</script></body></html>
